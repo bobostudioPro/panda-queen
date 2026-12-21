@@ -3,130 +3,495 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Git Flow 交互实验室</title>
+<meta name="color-scheme" content="dark" />
+<title>Git Flow 交互实验室 · Nebula Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#0b0f16; --panel:#121826; --panel2:#171f30; --border:#263149;
-    --text:#e6edf7; --muted:#8a97ad; --accent:#6ea8ff;
-    --master:#ff5d8f; --develop:#45a3ff; --feature:#9b7bff;
-    --release:#ffb020; --hotfix:#ff6b4a; --ok:#3ddc97; --warn:#ffcc66; --err:#ff6b6b;
-    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --bg:#05070e;
+    --panel:rgba(16,23,40,.66);
+    --border:rgba(125,155,220,.14);
+    --border-2:rgba(125,155,220,.26);
+    --text:#e9effc;
+    --muted:#94a2bf;
+    --dim:#5d6b88;
+    --accent:#7cc5ff;
+    --accent-2:#a78bfa;
+    --accent-3:#f472b6;
+    --master:#fb7185;
+    --develop:#38bdf8;
+    --feature:#a78bfa;
+    --release:#fbbf24;
+    --hotfix:#fb923c;
+    --ok:#34d399;
+    --warn:#fbbf24;
+    --err:#fb7185;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#16223a 0%,transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
+  *,*::before,*::after{box-sizing:border-box}
+  ::selection{background:rgba(124,197,255,.32);color:#fff}
+  html,body{min-height:100%}
+  body{
+    margin:0;
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    overflow-x:hidden;
+    background:
+      radial-gradient(1200px 700px at 12% -10%, rgba(56,189,248,.10), transparent 60%),
+      radial-gradient(900px 600px at 88% 0%, rgba(167,139,250,.10), transparent 55%),
+      radial-gradient(1000px 800px at 50% 115%, rgba(244,114,182,.07), transparent 60%),
+      var(--bg);
+  }
+  body::before{
+    content:"";position:fixed;top:0;left:0;right:0;height:2px;z-index:70;
+    background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#fbbf24,#38bdf8);
+    background-size:300% 100%;
+    animation:slideGradient 9s linear infinite;
+    opacity:.85;
+  }
+  @keyframes slideGradient{to{background-position:300% 0}}
+
+  /* ---------- ambient background ---------- */
+  .aurora{position:fixed;inset:-25%;z-index:-3;filter:blur(80px);opacity:.5;pointer-events:none}
+  .aurora i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen;animation:drift 24s ease-in-out infinite alternate}
+  .aurora i:nth-child(1){width:46vw;height:46vw;left:4%;top:0;background:radial-gradient(circle,rgba(56,189,248,.5),transparent 65%)}
+  .aurora i:nth-child(2){width:42vw;height:42vw;right:2%;top:8%;background:radial-gradient(circle,rgba(167,139,250,.45),transparent 65%);animation-delay:-8s}
+  .aurora i:nth-child(3){width:38vw;height:38vw;left:32%;bottom:-6%;background:radial-gradient(circle,rgba(244,114,182,.32),transparent 65%);animation-delay:-15s}
+  @keyframes drift{
+    0%{transform:translate3d(0,0,0) scale(1)}
+    50%{transform:translate3d(3vw,2vh,0) scale(1.08)}
+    100%{transform:translate3d(-2vw,-3vh,0) scale(.96)}
+  }
+  .stars{
+    position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.55;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 75% 12%, rgba(180,220,255,.8), transparent),
+      radial-gradient(1.4px 1.4px at 48% 68%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 90% 82%, rgba(200,190,255,.7), transparent),
+      radial-gradient(1px 1px at 8% 88%, rgba(255,255,255,.6), transparent);
+    background-size:340px 340px,460px 460px,260px 260px,520px 520px,300px 300px;
+    animation:twinkle 9s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{from{opacity:.35}to{opacity:.7}}
+  .grain{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+
+  .wrap{max-width:1520px;margin:0 auto;padding:30px 26px 76px;position:relative}
   a{color:var(--accent)}
-  .wrap{max-width:1500px;margin:0 auto;padding:22px 22px 60px}
-  header h1{font-size:26px;margin:0 0 4px;letter-spacing:.3px}
-  header p{margin:0;color:var(--muted);font-size:14px}
-  .badge{display:inline-block;font:600 11px var(--mono);color:var(--accent);border:1px solid #2f4a7a;background:#132040;padding:3px 8px;border-radius:6px;vertical-align:middle;margin-left:8px}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;margin-top:18px}
-  @media(max-width:1050px){.layout{grid-template-columns:1fr}}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin:0;padding:14px 16px;border-bottom:1px solid var(--border)}
-  .graph-card{overflow:hidden}
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);background:#0f1626}
+
+  /* ---------- hero ---------- */
+  .hero{
+    display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap;
+    margin-bottom:24px;animation:fadeUp .6s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .brand{display:flex;align-items:center;gap:16px;min-width:0}
+  .brand-mark{
+    position:relative;width:58px;height:58px;flex:none;border-radius:19px;display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(56,189,248,.22),rgba(167,139,250,.14));
+    border:1px solid var(--border-2);
+    box-shadow:0 0 34px -6px rgba(124,197,255,.55), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .brand-mark::before{
+    content:"";position:absolute;inset:-7px;border-radius:24px;
+    border:1px solid rgba(124,197,255,.28);
+    animation:orbitPulse 4.5s ease-in-out infinite;
+  }
+  @keyframes orbitPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.1);opacity:.12}}
+  .brand-mark svg{width:29px;height:29px;position:relative;z-index:1}
+  h1{
+    font-size:clamp(23px,2.5vw,31px);margin:0;letter-spacing:-.025em;font-weight:700;
+    display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+  }
+  .grad{
+    background:linear-gradient(100deg,#7cc5ff,#a78bfa 45%,#f472b6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    background-size:200% 100%;animation:shimmer 6s linear infinite;
+  }
+  @keyframes shimmer{to{background-position:200% 0}}
+  .hero p{margin:5px 0 0;color:var(--muted);font-size:14px;max-width:660px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font:600 10px var(--mono);letter-spacing:.14em;color:var(--accent);
+    border:1px solid rgba(124,197,255,.35);background:rgba(56,189,248,.08);
+    padding:4px 9px;border-radius:999px;
+    box-shadow:0 0 18px -6px rgba(56,189,248,.7);
+  }
+  .badge::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--ok);box-shadow:0 0 8px var(--ok);
+    animation:blink 1.8s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+  .flowbar{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    font:11px var(--mono);
+    background:rgba(10,16,29,.5);border:1px solid var(--border);
+    padding:9px 10px;border-radius:15px;backdrop-filter:blur(10px);
+  }
+  .flow-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 10px;border-radius:9px;border:1px solid;
+    background:rgba(9,15,28,.65);font-weight:600;
+    transition:transform .18s ease, box-shadow .2s ease;
+  }
+  .flow-chip:hover{transform:translateY(-1px);box-shadow:0 6px 18px -8px currentColor}
+  .flow-chip i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+  .flowbar em{font-style:normal;color:var(--dim);padding:0 3px;font-size:12px}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 398px;gap:20px}
+  @media(max-width:1080px){.layout{grid-template-columns:1fr}}
+  .side{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+  /* ---------- card ---------- */
+  .card{
+    position:relative;border-radius:20px;overflow:hidden;
+    border:1px solid var(--border);
+    background:linear-gradient(180deg,rgba(22,31,52,.72),rgba(11,17,30,.82));
+    box-shadow:0 26px 64px -32px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter:blur(16px);
+    transition:border-color .3s ease, box-shadow .3s ease;
+    animation:fadeUp .7s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .card:hover{border-color:rgba(125,155,220,.24)}
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(124,197,255,.35),rgba(167,139,250,.10) 40%,rgba(244,114,182,.25));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:.65;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    opacity:0;transition:opacity .35s ease;mix-blend-mode:screen;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%), rgba(124,197,255,.10), transparent 60%);
+  }
+  .card:hover::after{opacity:1}
+  .layout > div:first-child .card:nth-child(1){animation-delay:.05s}
+  .layout > div:first-child .card:nth-child(2){animation-delay:.12s}
+  .side .card:nth-child(1){animation-delay:.09s}
+  .side .card:nth-child(2){animation-delay:.16s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .card h2{
+    display:flex;align-items:center;gap:10px;
+    font:600 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);margin:0;padding:16px 20px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,rgba(255,255,255,.022),transparent);
+  }
+  .card h2 .idx{
+    display:inline-grid;place-items:center;min-width:22px;height:18px;padding:0 5px;
+    border-radius:6px;font:700 9px var(--mono);letter-spacing:.06em;
+    color:var(--sec,var(--accent));
+    background:rgba(124,197,255,.09);
+    border:1px solid rgba(124,197,255,.2);
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:12px 18px;border-bottom:1px solid var(--border);
+    background:rgba(9,14,26,.55);
+  }
   .toolbar .sp{flex:1}
-  .stat{font:12px var(--mono);color:var(--muted);padding:4px 10px;border:1px solid var(--border);border-radius:20px;background:#0c1322}
-  .stat b{color:var(--text)}
-  #graphWrap{overflow:auto;position:relative;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:24px 24px}
+  .stat{
+    display:inline-flex;align-items:center;gap:7px;
+    font:11px var(--mono);color:var(--muted);
+    padding:6px 12px;border:1px solid var(--border);border-radius:999px;
+    background:rgba(12,18,32,.7);
+    transition:border-color .2s ease;
+  }
+  .stat b{color:var(--text);font-weight:600}
+  .stat .k{color:var(--dim);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+  .stat.head-stat{border-color:rgba(56,189,248,.32);background:rgba(56,189,248,.08);box-shadow:0 0 20px -10px rgba(56,189,248,.8)}
+  .stat.head-stat b{color:var(--develop)}
+  .stat.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  /* ---------- graph ---------- */
+  .graph-card{overflow:hidden}
+  #graphWrap{
+    overflow:auto;position:relative;
+    background-color:rgba(6,10,19,.5);
+    background-image:radial-gradient(rgba(125,155,220,.13) 1px,transparent 1px);
+    background-size:22px 22px;
+    box-shadow:inset 0 0 80px rgba(0,0,0,.55);
+  }
   svg{display:block}
-  .node{cursor:default}
-  .node circle{stroke:#0b0f16;stroke-width:2.5;transition:filter .2s}
-  .node text{font:600 10px var(--mono);fill:#0b0f16;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-  .node:hover circle{filter:drop-shadow(0 0 6px currentColor)}
-  .edge{fill:none;stroke-width:2.4;stroke-linecap:round;opacity:.85}
-  .edge.new{stroke-dasharray:500;animation:draw .7s ease forwards}
-  .node.new{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
-  @keyframes draw{to{stroke-dasharray:0 500}}
-  @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-  .lane-label{font:600 11px var(--mono)}
-  .lane-bg{fill:#ffffff04}
-  .tagpill{font:700 10px var(--mono);fill:#0b0f16}
-  .headbone{font:700 10px var(--mono);fill:#0b0f16}
-  .side{display:flex;flex-direction:column;gap:18px;min-width:0}
-  .panel-body{padding:14px 16px}
-  .group{margin-bottom:16px}
+  .lane{cursor:pointer}
+  .lane-deleted{cursor:default}
+  .lane:not(.lane-deleted):hover .lane-bg{opacity:.085}
+  .lane-label{font:600 11px var(--mono);letter-spacing:.02em}
+  .lane-bg{transition:opacity .3s}
+  .node{cursor:default;transform-box:fill-box;transform-origin:center}
+  .node circle{transition:filter .2s ease}
+  .node:hover circle{filter:brightness(1.22) drop-shadow(0 0 10px currentColor)}
+  .node text{font:700 9.5px var(--mono);fill:#06101f;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .edge{fill:none;stroke-width:2.2;stroke-linecap:round}
+  .edge.new{stroke-dasharray:600;animation:draw .8s ease forwards}
+  .node.new{animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+  .head-ring{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+  .tagpill{font:700 9px var(--mono);fill:#160b13;text-anchor:middle;dominant-baseline:central}
+  .headbone{font:700 8.5px var(--mono);fill:#06101f;text-anchor:middle;dominant-baseline:central;letter-spacing:.08em}
+  @keyframes draw{to{stroke-dasharray:0 600}}
+  @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .legend{
+    display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+    padding:13px 20px;font-size:11.5px;color:var(--muted);
+    border-top:1px solid var(--border);
+    background:rgba(9,14,26,.35);
+  }
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 9px currentColor}
+  .legend .note{margin-left:auto;color:var(--dim);font-size:11px}
+
+  /* ---------- side panel ---------- */
+  .panel-body{padding:16px 18px}
+  .group{
+    position:relative;margin-bottom:16px;padding:12px 12px 12px 14px;
+    border-radius:14px;border:1px solid transparent;
+    transition:background .2s ease,border-color .2s ease;
+  }
+  .group:hover{background:rgba(255,255,255,.016);border-color:rgba(125,155,220,.09)}
   .group:last-child{margin-bottom:0}
-  .group-title{font:700 11px var(--mono);letter-spacing:1px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
-  .group-title .dot{width:8px;height:8px;border-radius:50%}
+  .group-title{
+    display:flex;align-items:center;gap:8px;
+    font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:10px;
+  }
+  .group-title .dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
   .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-  input[type=text]{flex:1;min-width:0;background:#0c1322;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 10px;font:13px var(--mono);outline:none}
-  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6ea8ff22}
-  button{cursor:pointer;border:1px solid var(--border);background:#1b2740;color:var(--text);border-radius:8px;padding:9px 11px;font-size:13px;font-weight:600;transition:.15s;white-space:nowrap}
-  button:hover{background:#233159;transform:translateY(-1px)}
+  .hint{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.45}
+  .hint b{color:var(--muted);font-weight:600}
+
+  input[type=text]{
+    flex:1;min-width:0;
+    background:rgba(7,11,21,.8);border:1px solid var(--border);color:var(--text);
+    border-radius:11px;padding:10px 12px;font:12.5px var(--mono);outline:none;
+    transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.4);
+  }
+  input[type=text]::placeholder{color:#4e5b76}
+  input[type=text]:focus{
+    border-color:rgba(124,197,255,.6);
+    box-shadow:0 0 0 3px rgba(124,197,255,.13), inset 0 1px 3px rgba(0,0,0,.4);
+    background:rgba(9,14,27,.95);
+  }
+
+  button{
+    position:relative;overflow:hidden;cursor:pointer;
+    border:1px solid var(--border-2);
+    background:linear-gradient(180deg,#1b2740,#141d31);
+    color:var(--text);border-radius:11px;padding:10px 14px;
+    font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.01em;
+    transition:transform .16s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease;
+    white-space:nowrap;
+  }
+  button::after{
+    content:"";position:absolute;top:0;left:-120%;width:55%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);
+    transform:skewX(-18deg);transition:left .55s ease;pointer-events:none;
+  }
+  button:hover{transform:translateY(-1px);border-color:rgba(124,197,255,.4);box-shadow:0 10px 26px -12px rgba(56,189,248,.55)}
+  button:hover::after{left:135%}
   button:active{transform:translateY(0)}
-  button.primary{background:#2456b8;border-color:#3f7be0}
-  button.primary:hover{background:#2c67d8}
-  button.ghost{background:transparent}
-  button.warn{background:#3a2a16;border-color:#7a5a24;color:var(--warn)}
-  button.danger{background:#3a1c24;border-color:#7a2e3e;color:#ff9db0}
-  button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  button:focus-visible{outline:2px solid rgba(124,197,255,.7);outline-offset:2px}
+  button.primary{
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+    border-color:rgba(170,195,255,.5);color:#fff;
+    box-shadow:0 12px 30px -14px rgba(99,102,241,.95);
+  }
+  button.primary:hover{background:linear-gradient(135deg,#4f8dff,#9b6bff);box-shadow:0 16px 36px -14px rgba(139,92,246,.95)}
+  button.ghost{background:rgba(20,29,49,.4)}
+  button.warn{background:rgba(58,42,22,.6);border-color:rgba(122,90,36,.7);color:var(--warn)}
+  button.danger{background:rgba(58,28,36,.55);border-color:rgba(122,46,62,.7);color:#ffa7b6}
+  button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  button:disabled::after{display:none}
   .btn-row{display:flex;gap:8px;flex-wrap:wrap}
   .btn-row button{flex:1}
-  .explain{background:#0c1322;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:11px 12px;font-size:13px;min-height:74px}
-  .explain .t{font-weight:700;margin-bottom:4px;color:var(--text)}
-  .explain .d{color:var(--muted)}
-  .explain.err{border-left-color:var(--err)}
-  .explain.ok{border-left-color:var(--ok)}
-  .log{max-height:230px;overflow:auto;font-size:12px}
-  .log-item{padding:7px 4px;border-bottom:1px dashed #ffffff10;display:flex;gap:8px}
+
+  /* ---------- tutorial ---------- */
+  .tut-steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tut-step{
+    position:relative;
+    font:600 10px var(--mono);padding:4px 8px;border-radius:7px;
+    border:1px solid var(--border);color:var(--dim);
+    background:rgba(10,16,29,.5);transition:all .22s ease;
+  }
+  .tut-step.active{
+    border-color:rgba(124,197,255,.6);color:var(--accent);
+    background:rgba(56,189,248,.1);
+    box-shadow:0 0 16px -4px rgba(56,189,248,.65);
+  }
+  .tut-step.done{
+    border-color:rgba(52,211,153,.45);color:var(--ok);
+    background:rgba(52,211,153,.08);
+  }
+  .tut-step.done::after{content:" ✓";font-size:9px}
+
+  /* ---------- explain ---------- */
+  .explain{
+    position:relative;display:flex;flex-direction:column;gap:2px;
+    background:linear-gradient(135deg,rgba(12,19,34,.92),rgba(10,15,27,.92));
+    border:1px solid var(--border);border-radius:14px;
+    padding:14px 16px 14px 18px;min-height:88px;overflow:hidden;
+  }
+  .explain::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,var(--accent),var(--accent-2));
+    box-shadow:0 0 14px rgba(124,197,255,.7);
+  }
+  .explain::after{
+    content:"✦";position:absolute;right:14px;top:4px;
+    font-size:38px;line-height:1;color:rgba(124,197,255,.07);
+    pointer-events:none;
+  }
+  .explain .t{font-weight:700;margin-bottom:3px;font-size:14px;position:relative}
+  .explain .d{color:var(--muted);font-size:13px;position:relative}
+  .explain code{
+    font:11.5px var(--mono);background:rgba(124,197,255,.1);
+    border:1px solid rgba(124,197,255,.18);padding:1px 5px;border-radius:5px;color:var(--accent);
+  }
+  .explain b{color:var(--text)}
+  .explain.err::before{background:linear-gradient(180deg,#fb7185,#f43f5e);box-shadow:0 0 14px rgba(251,113,133,.7)}
+  .explain.err::after{color:rgba(251,113,133,.08);content:"!"}
+  .explain.ok::before{background:linear-gradient(180deg,#34d399,#10b981);box-shadow:0 0 14px rgba(52,211,153,.7)}
+  .explain.ok::after{color:rgba(52,211,153,.09);content:"✓"}
+
+  /* ---------- log ---------- */
+  .log{max-height:238px;overflow:auto;font-size:12px;padding-right:4px}
+  .log-item{
+    display:flex;gap:10px;padding:9px 6px;
+    border-bottom:1px dashed rgba(255,255,255,.05);
+    animation:slideIn .32s ease both;
+  }
   .log-item:last-child{border-bottom:0}
-  .log-ic{font:700 11px var(--mono);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;color:#0b0f16}
-  .log-item .txt b{display:block;font-size:12px}
-  .log-item .txt span{color:var(--muted)}
-  .tut-steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-  .tut-step{font:600 10px var(--mono);padding:3px 7px;border-radius:5px;border:1px solid var(--border);color:var(--muted)}
-  .tut-step.active{border-color:var(--accent);color:var(--accent);background:#132040}
-  .tut-step.done{border-color:#2b6b4f;color:var(--ok)}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
-  .legend span{display:flex;align-items:center;gap:5px}
-  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
-  .hint{font-size:11px;color:var(--muted);margin-top:4px}
-  .flowbar{display:flex;gap:0;flex-wrap:wrap;margin:14px 0 0;font:11px var(--mono);color:var(--muted);align-items:center}
-  .flowbar span{padding:4px 8px;border:1px solid var(--border);border-radius:5px;background:#0f1626}
-  .flowbar em{font-style:normal;color:#41506a;padding:0 6px}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:none}}
+  .log-ic{
+    width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;
+    font:700 10px var(--mono);color:#06101f;
+  }
+  .log-item .txt b{display:block;font-size:12px;font-weight:600}
+  .log-item .txt span{color:var(--muted);font-size:11.5px}
+
+  /* ---------- terminal mirror ---------- */
+  .terminal{
+    border-radius:13px;border:1px solid var(--border);
+    background:rgba(4,8,16,.82);overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045), 0 18px 40px -30px rgba(0,0,0,.9);
+  }
+  .term-bar{
+    display:flex;align-items:center;gap:6px;padding:9px 13px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,rgba(255,255,255,.035),transparent);
+  }
+  .tdot{width:9px;height:9px;border-radius:50%;flex:none}
+  .tdot.r{background:#ff5f57;box-shadow:0 0 8px -2px #ff5f57}
+  .tdot.y{background:#febc2e;box-shadow:0 0 8px -2px #febc2e}
+  .tdot.g{background:#28c840;box-shadow:0 0 8px -2px #28c840}
+  .term-title{margin-left:8px;font:10px var(--mono);color:var(--dim);letter-spacing:.1em}
+  .term-body{
+    margin:0;padding:14px 16px;min-height:104px;
+    font:12px/1.85 var(--mono);color:#cfe0ff;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .term-line{display:block;animation:slideIn .32s ease both}
+  .term-body .prompt{color:var(--ok);user-select:none}
+  .term-body .cmd{color:#dbe7ff}
+  .term-body .cmt{color:var(--dim);font-style:italic}
+  .term-body .cmt::before{content:"# ";color:rgba(93,107,136,.7)}
+
+  /* ---------- scrollbars ---------- */
+  *::-webkit-scrollbar{width:9px;height:9px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:rgba(125,155,220,.22);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+  *::-webkit-scrollbar-thumb:hover{background:rgba(125,155,220,.4);background-clip:content-box}
+
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+  @media(max-width:620px){
+    .wrap{padding:22px 14px 60px}
+    .hero{gap:16px}
+    .flowbar{width:100%}
+    .toolbar{padding:10px 12px}
+    .card h2{padding:14px 16px}
+    .panel-body{padding:14px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  }
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="stars" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
 <div class="wrap">
-  <header>
-    <h1>Git Flow 交互实验室 <span class="badge">INTERACTIVE SANDBOX</span></h1>
-    <p>动手操作每一条分支，观察提交图如何生长。所有操作都在浏览器内模拟，不会触碰你的真实仓库。</p>
+  <header class="hero">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7cc5ff"/><stop offset="1" stop-color="#f472b6"/>
+            </linearGradient>
+          </defs>
+          <circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="8" r="2.6"/>
+          <path d="M6 8.6v6.8"/><path d="M18 10.6c0 4-4 3.4-8 4.4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Git Flow <span class="grad">交互实验室</span><span class="badge">LIVE SANDBOX</span></h1>
+        <p>动手操作每一条分支，观察提交图如何生长。所有操作都在浏览器内模拟，不会触碰你的真实仓库。</p>
+      </div>
+    </div>
     <div class="flowbar">
-      <span style="border-color:var(--master);color:var(--master)">master</span><em>←</em>
-      <span style="border-color:var(--develop);color:var(--develop)">develop</span><em>←</em>
-      <span style="border-color:var(--feature);color:var(--feature)">feature/*</span><em>→</em>
-      <span style="border-color:var(--release);color:var(--release)">release/*</span><em>→</em>
-      <span style="border-color:var(--hotfix);color:var(--hotfix)">hotfix/*</span>
+      <span class="flow-chip" style="color:var(--master);border-color:rgba(251,113,133,.45)"><i></i>master</span><em>←</em>
+      <span class="flow-chip" style="color:var(--develop);border-color:rgba(56,189,248,.45)"><i></i>develop</span><em>←</em>
+      <span class="flow-chip" style="color:var(--feature);border-color:rgba(167,139,250,.45)"><i></i>feature/*</span><em>→</em>
+      <span class="flow-chip" style="color:var(--release);border-color:rgba(251,191,36,.45)"><i></i>release/*</span><em>→</em>
+      <span class="flow-chip" style="color:var(--hotfix);border-color:rgba(251,146,60,.45)"><i></i>hotfix/*</span>
     </div>
   </header>
 
   <div class="layout">
     <!-- LEFT -->
-    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
-      <div class="card graph-card">
-        <h2>提交图 · Commit Graph</h2>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <div class="card graph-card" style="--sec:var(--develop)">
+        <h2><span class="idx">01</span>提交图 · Commit Graph</h2>
         <div class="toolbar">
-          <span class="stat">HEAD → <b id="statHead">develop</b></span>
-          <span class="stat">提交 <b id="statCommits">0</b></span>
-          <span class="stat">分支 <b id="statBranches">0</b></span>
+          <span class="stat head-stat"><span class="k">HEAD</span><b id="statHead">develop</b></span>
+          <span class="stat"><span class="k">提交</span><b id="statCommits">0</b></span>
+          <span class="stat"><span class="k">分支</span><b id="statBranches">0</b></span>
           <span class="sp"></span>
           <button class="ghost" id="btnUndo" title="撤销上一步">↶ 撤销</button>
           <button class="danger" id="btnReset" title="回到初始状态">↺ 重置</button>
         </div>
-        <div id="graphWrap"><svg id="svg" width="900" height="420"></svg></div>
+        <div id="graphWrap"><svg id="svg" width="940" height="260"></svg></div>
         <div class="legend">
-          <span><i style="background:var(--master)"></i>master</span>
-          <span><i style="background:var(--develop)"></i>develop</span>
-          <span><i style="background:var(--feature)"></i>feature</span>
-          <span><i style="background:var(--release)"></i>release</span>
-          <span><i style="background:var(--hotfix)"></i>hotfix</span>
-          <span style="margin-left:auto">灰显分支 = 已删除（历史仍保留）</span>
+          <span style="color:var(--master)"><i style="background:var(--master);color:var(--master)"></i>master</span>
+          <span style="color:var(--develop)"><i style="background:var(--develop);color:var(--develop)"></i>develop</span>
+          <span style="color:var(--feature)"><i style="background:var(--feature);color:var(--feature)"></i>feature</span>
+          <span style="color:var(--release)"><i style="background:var(--release);color:var(--release)"></i>release</span>
+          <span style="color:var(--hotfix)"><i style="background:var(--hotfix);color:var(--hotfix)"></i>hotfix</span>
+          <span class="note">点击泳道切换 HEAD · 灰显 = 已删除（历史仍保留）</span>
         </div>
       </div>
 
-      <div class="card">
-        <h2>操作讲解 · What just happened</h2>
+      <div class="card" style="--sec:var(--feature)">
+        <h2><span class="idx">02</span>操作讲解 · What just happened</h2>
         <div class="panel-body">
           <div class="explain" id="explain">
             <div class="t">欢迎 👋</div>
@@ -134,16 +499,29 @@
           </div>
         </div>
       </div>
+
+      <div class="card" style="--sec:var(--hotfix)">
+        <h2><span class="idx">03</span>等价命令 · CLI Mirror</h2>
+        <div class="panel-body">
+          <div class="terminal">
+            <div class="term-bar">
+              <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+              <span class="term-title">git-flow — zsh</span>
+            </div>
+            <pre class="term-body" id="termBody"><span class="term-line"><span class="prompt">$</span> <span class="cmd">git status</span></span><span class="term-line cmt">在右侧操作，这里会同步显示等价的 Git 命令</span></pre>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- RIGHT -->
     <div class="side">
-      <div class="card">
-        <h2>控制台 · Actions</h2>
+      <div class="card" style="--sec:var(--release)">
+        <h2><span class="idx">04</span>控制台 · Actions</h2>
         <div class="panel-body">
           <!-- 引导 -->
           <div class="group">
-            <div class="group-title"><span class="dot" style="background:var(--accent)"></span>引导教程</div>
+            <div class="group-title"><span class="dot" style="background:var(--accent);color:var(--accent)"></span>引导教程</div>
             <div class="tut-steps" id="tutSteps"></div>
             <div class="btn-row">
               <button class="primary" id="btnTutNext">下一步 ›</button>
@@ -155,17 +533,17 @@
 
           <!-- 基础 -->
           <div class="group">
-            <div class="group-title"><span class="dot" style="background:var(--develop)"></span>基础</div>
+            <div class="group-title"><span class="dot" style="background:var(--develop);color:var(--develop)"></span>基础</div>
             <div class="row">
               <input type="text" id="inCommit" placeholder="提交信息，如：add login page" />
               <button class="primary" id="btnCommit">提交</button>
             </div>
-            <div class="hint">在当前分支（HEAD）上新增一个提交。</div>
+            <div class="hint">在当前分支（HEAD）上新增一个提交。<b>Enter</b> 快速提交。</div>
           </div>
 
           <!-- feature -->
           <div class="group">
-            <div class="group-title"><span class="dot" style="background:var(--feature)"></span>Feature 分支</div>
+            <div class="group-title"><span class="dot" style="background:var(--feature);color:var(--feature)"></span>Feature 分支</div>
             <div class="row">
               <input type="text" id="inFeature" placeholder="功能名，如 user-profile" />
             </div>
@@ -178,7 +556,7 @@
 
           <!-- release -->
           <div class="group">
-            <div class="group-title"><span class="dot" style="background:var(--release)"></span>Release 分支</div>
+            <div class="group-title"><span class="dot" style="background:var(--release);color:var(--release)"></span>Release 分支</div>
             <div class="row">
               <input type="text" id="inRelease" placeholder="版本号，如 1.0.0" />
             </div>
@@ -191,7 +569,7 @@
 
           <!-- hotfix -->
           <div class="group">
-            <div class="group-title"><span class="dot" style="background:var(--hotfix)"></span>Hotfix 分支</div>
+            <div class="group-title"><span class="dot" style="background:var(--hotfix);color:var(--hotfix)"></span>Hotfix 分支</div>
             <div class="row">
               <input type="text" id="inHotfix" placeholder="版本号，如 1.0.1" />
             </div>
@@ -204,31 +582,42 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>操作日志 · History</h2>
+      <div class="card" style="--sec:var(--ok)">
+        <h2><span class="idx">05</span>操作日志 · History</h2>
         <div class="panel-body"><div class="log" id="log"></div></div>
       </div>
     </div>
   </div>
 </div>
 
+<canvas id="confetti" aria-hidden="true"></canvas>
+
 <script>
 (function(){
   "use strict";
   const $ = id => document.getElementById(id);
-  const COLORS = {master:'#ff5d8f',develop:'#45a3ff',feature:'#9b7bff',release:'#ffb020',hotfix:'#ff6b4a'};
+  const COLORS = {master:'#fb7185',develop:'#38bdf8',feature:'#a78bfa',release:'#fbbf24',hotfix:'#fb923c'};
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function svgEl(tag, attrs){
+    const el = document.createElementNS(NS, tag);
+    if(attrs) for(const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
 
   // ---------- state ----------
   let state, undoStack = [], lastAddedId = null;
+  let prevStats = {commits:null, branches:null, head:null};
   let tutorial = {on:false, step:0, timer:null, steps:[
-    {type:'commit', title:'① 在 develop 上提交', desc:'开发日常都在 develop 上进行。在“提交”框输入信息并点击提交。'},
-    {type:'featureStart', title:'② 开启 feature 分支', desc:'从 develop 切出 feature 分支来开发新功能，输入功能名后点“开始”。'},
-    {type:'commit', title:'③ 在 feature 上提交', desc:'现在 HEAD 已在 feature 分支，继续提交几次，观察新提交落在 feature 泳道。'},
-    {type:'featureFinish', title:'④ 完成 feature', desc:'点“完成”把功能合并回 develop，feature 分支随即被删除（历史仍保留）。'},
-    {type:'releaseStart', title:'⑤ 开启 release 分支', desc:'准备发版：从 develop 切出 release 分支，输入版本号（如 1.0.0）。'},
-    {type:'releaseFinish', title:'⑥ 完成 release', desc:'合并到 master 并打上版本 tag，同时回填 develop。点“完成”。'},
-    {type:'hotfixStart', title:'⑦ 线上紧急修复', desc:'从 master 切出 hotfix 分支，输入修复版本号（如 1.0.1）。'},
-    {type:'hotfixFinish', title:'⑧ 完成 hotfix', desc:'合并到 master（打 tag）并回填 develop。完成后一轮 Git Flow 就走完了！'}
+    {type:'commit', short:'提交', title:'① 在 develop 上提交', desc:'开发日常都在 develop 上进行。在“提交”框输入信息并点击提交。'},
+    {type:'featureStart', short:'开分支', title:'② 开启 feature 分支', desc:'从 develop 切出 feature 分支来开发新功能，输入功能名后点“开始”。'},
+    {type:'commit', short:'提交', title:'③ 在 feature 上提交', desc:'现在 HEAD 已在 feature 分支，继续提交几次，观察新提交落在 feature 泳道。'},
+    {type:'featureFinish', short:'合并', title:'④ 完成 feature', desc:'点“完成”把功能合并回 develop，feature 分支随即被删除（历史仍保留）。'},
+    {type:'releaseStart', short:'发版', title:'⑤ 开启 release 分支', desc:'准备发版：从 develop 切出 release 分支，输入版本号（如 1.0.0）。'},
+    {type:'releaseFinish', short:'发布', title:'⑥ 完成 release', desc:'合并到 master 并打上版本 tag，同时回填 develop。点“完成”。'},
+    {type:'hotfixStart', short:'热修', title:'⑦ 线上紧急修复', desc:'从 master 切出 hotfix 分支，输入修复版本号（如 1.0.1）。'},
+    {type:'hotfixFinish', short:'收尾', title:'⑧ 完成 hotfix', desc:'合并到 master（打 tag）并回填 develop。完成后一轮 Git Flow 就走完了！'}
   ]};
 
   function freshState(){
@@ -248,8 +637,10 @@
     st.head = 'develop';
     state = st;
     lastAddedId = null;
+    prevStats = {commits:null, branches:null, head:null};
     logEntry('info','已初始化','master 与 develop 就绪，当前在 develop。');
     setExplain('欢迎 👋','从右侧开始操作。先提交一次，或开启引导模式跟完整流程走一遍。','');
+    showCmd('初始化：创建 develop 并切换过去', ['git init','git checkout -b develop']);
     render();
   }
   function addCommit(st,branch,parents,message){
@@ -278,14 +669,35 @@
   }
   function renderLog(){
     const icons = {info:'i',success:'✓',warn:'!',error:'×'};
-    const colors = {info:'#6ea8ff',success:'#3ddc97',warn:'#ffcc66',error:'#ff6b6b'};
+    const colors = {info:'#7cc5ff',success:'#34d399',warn:'#fbbf24',error:'#fb7185'};
     $('log').innerHTML = state.logs.map(l=>
       '<div class="log-item"><div class="log-ic" style="background:'+colors[l.kind]+'">'+icons[l.kind]+'</div>'+
       '<div class="txt"><b>'+esc(l.title)+'</b><span>'+esc(l.detail)+'</span></div></div>'
     ).join('');
   }
 
+  // ---------- CLI mirror ----------
+  function showCmd(comment, cmds){
+    const body = $('termBody');
+    if(!body) return;
+    body.innerHTML = cmds.map(c=>
+      '<span class="term-line"><span class="prompt">$</span> <span class="cmd">'+esc(c)+'</span></span>'
+    ).join('') + '<span class="term-line cmt">'+esc(comment)+'</span>';
+  }
+
   // ---------- actions ----------
+  function checkout(name, opts){
+    const b = state.branches[name];
+    if(!b || b.deleted || state.head===name) return false;
+    snap();
+    state.head = name;
+    logEntry('info','切换分支 · '+name,'HEAD → '+name);
+    if(!opts || !opts.silent){
+      setExplain('已切换到 '+esc(name),'HEAD 现在指向 <b>'+esc(name)+'</b>，之后的提交都会落在这条泳道。','');
+      showCmd('切换工作分支', ['git checkout '+name]);
+    }
+    return true;
+  }
   function fail(title,detail){ setExplain('⚠ '+title,esc(detail),'err'); logEntry('error',title,detail); render(); }
 
   function doCommit(){
@@ -299,6 +711,7 @@
     lastAddedId = c.id;
     logEntry('success','提交 · '+b.name,msg);
     setExplain('提交成功 ✓','在 <b>'+esc(b.name)+'</b> 上新增提交 <code>'+esc(msg)+'</code>，HEAD 随之向前移动。','ok');
+    showCmd('在 '+b.name+' 上提交，HEAD 前移一格', ['git add -A','git commit -m "'+msg+'"']);
     after('commit');
   }
 
@@ -308,7 +721,7 @@
                  hotfix:{input:'inHotfix',label:'版本号',prefix:'hotfix/',counter:'hc',from:'master'}};
     const cfg = map[type];
     if(state.head !== cfg.from){
-      return fail('起点不对',type==='hotfix'?'Hotfix 必须从 <b>master</b> 切出。请先切换分支或点重置。':('Feature / Release 必须从 <b>develop</b> 切出，当前 HEAD 在 '+state.head+'。'));
+      return fail('起点不对',type==='hotfix'?'Hotfix 必须从 <b>master</b> 切出。点击图中 master 泳道切换 HEAD，或点重置。':('Feature / Release 必须从 <b>develop</b> 切出，当前 HEAD 在 '+state.head+'。'));
     }
     let val = $(cfg.input).value.trim() || (type==='feature' ? 'my-feature-'+(state[cfg.counter]+1) : '1.0.'+(state.rc+1));
     state[cfg.counter]++;
@@ -327,6 +740,7 @@
     logEntry('success','开始 '+type+' · '+name,'从 '+cfg.from+' 切出，HEAD → '+name);
     setExplain('已创建 '+esc(name)+' ✓',
       '从 <b>'+cfg.from+'</b> 的当前提交切出一条新分支，HEAD 已切换到它。接下来在该分支上的提交都会落在这条泳道。','ok');
+    showCmd('从 '+cfg.from+' 切出 '+name, ['git checkout -b '+name+' '+cfg.from]);
     after(type+'Start');
   }
 
@@ -345,6 +759,7 @@
       state.head = 'develop';
       logEntry('success','完成 feature · '+name,'合并回 develop，删除分支');
       setExplain('Feature 已完成 ✓','<b>'+esc(name)+'</b> 通过一次合并提交并入 <b>develop</b>，随后分支被删除（灰色泳道保留历史）。HEAD 回到 develop。','ok');
+      showCmd('合并回 develop，并删除 feature 分支', ['git checkout develop','git merge --no-ff '+name,'git branch -d '+name]);
     } else {
       const ver = name.split('/')[1] || 'v?';
       const m = addCommit(state,'master',[state.branches.master.head,tip],'Merge '+name+' into master');
@@ -356,6 +771,11 @@
       logEntry('success','完成 '+type+' · '+name,'合并到 master（tag '+ver+'）并回填 develop');
       setExplain(type==='release'?'Release 已发布 ✓':'Hotfix 已修复 ✓',
         '<b>'+esc(name)+'</b> 同时合并到 <b>master</b>（打上版本标签 <code>'+esc(ver)+'</code>）和 <b>develop</b>，确保修复/发布内容不丢失。分支已删除，HEAD 回到 develop。','ok');
+      showCmd('合并到 master 并打 tag，再回填 develop', [
+        'git checkout master','git merge --no-ff '+name,'git tag '+ver,
+        'git checkout develop','git merge --no-ff '+name,'git branch -d '+name
+      ]);
+      celebrate(110);
     }
     after(type+'Finish');
   }
@@ -371,6 +791,7 @@
           tutorial.on = false;
           stopAuto();
           setExplain('🎉 恭喜，走完一轮 Git Flow！','你已经掌握了 feature → release → hotfix 的完整生命周期。可以继续自由操作，或点“重置”再来一遍。','ok');
+          celebrate(170);
         }
         renderTutorial();
       }
@@ -382,7 +803,8 @@
     const box = $('tutSteps');
     box.innerHTML = tutorial.steps.map((s,i)=>{
       const cls = !tutorial.on ? '' : (i<tutorial.step?'done':(i===tutorial.step?'active':''));
-      return '<span class="tut-step '+cls+'">'+esc(s.title.split(' ')[0])+'</span>';
+      const num = s.title.split(' ')[0];
+      return '<span class="tut-step '+cls+'">'+esc(num + (s.short?' '+s.short:''))+'</span>';
     }).join('');
     $('btnTutOff').textContent = tutorial.on ? '退出引导' : '开启引导';
     if(tutorial.on && tutorial.steps[tutorial.step]){
@@ -401,7 +823,12 @@
       const s = tutorial.steps[tutorial.step];
       if(!s){ stopAuto(); return; }
       if(s.type==='commit') doCommit();
-      else if(s.type.endsWith('Start')) doStart(s.type.replace('Start',''));
+      else if(s.type.endsWith('Start')){
+        const t = s.type.replace('Start','');
+        const base = t==='hotfix' ? 'master' : 'develop';
+        if(state.head !== base) checkout(base,{silent:true});
+        doStart(t);
+      }
       else doFinish(s.type.replace('Finish',''));
       tutorial.timer = setTimeout(fire, 900);
     };
@@ -414,22 +841,56 @@
     renderGraph();
     renderLog();
   }
-  function updateStats(){
-    $('statHead').textContent = state.head;
-    $('statCommits').textContent = state.commits.length;
-    $('statBranches').textContent = Object.values(state.branches).filter(b=>!b.deleted).length;
+  function pulse(el){
+    const chip = el.closest('.stat');
+    if(!chip) return;
+    chip.classList.remove('bump');
+    void chip.offsetWidth;
+    chip.classList.add('bump');
   }
+  function updateStats(){
+    const commits = state.commits.length;
+    const branches = Object.values(state.branches).filter(b=>!b.deleted).length;
+    $('statHead').textContent = state.head;
+    $('statCommits').textContent = commits;
+    $('statBranches').textContent = branches;
+    if(prevStats.commits!==null){
+      if(prevStats.commits!==commits) pulse($('statCommits'));
+      if(prevStats.branches!==branches) pulse($('statBranches'));
+      if(prevStats.head!==state.head) pulse($('statHead'));
+    }
+    prevStats = {commits, branches, head:state.head};
+  }
+
   function renderGraph(){
-    const NS='http://www.w3.org/2000/svg';
     const svg = $('svg');
     svg.innerHTML = '';
+
+    const defs = svgEl('defs');
+    defs.innerHTML =
+      '<filter id="nodeGlow" x="-120%" y="-120%" width="340%" height="340%">' +
+        '<feGaussianBlur stdDeviation="3" result="b"/>' +
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '</filter>' +
+      '<filter id="edgeGlow" x="-60%" y="-60%" width="220%" height="220%">' +
+        '<feGaussianBlur stdDeviation="2" result="b"/>' +
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '</filter>' +
+      '<radialGradient id="nodeShade" cx="32%" cy="26%" r="80%">' +
+        '<stop offset="0%" stop-color="#ffffff" stop-opacity=".6"/>' +
+        '<stop offset="55%" stop-color="#ffffff" stop-opacity="0"/>' +
+      '</radialGradient>';
+    svg.appendChild(defs);
+
     const lanes = state.order.slice();
-    const rowH = 44, top = 46, left = 168, colW = 74;
-    const height = Math.max(240, top + lanes.length*rowH + 40);
+    const rowH = 52, top = 58, left = 206, colW = 78;
+    const hostW = $('graphWrap').clientWidth || 940;
+    const height = Math.max(206, top + lanes.length*rowH + 30);
     const maxCol = state.commits.reduce((m,c)=>Math.max(m,c.col),0);
-    const width = Math.max(900, left + (maxCol+2)*colW + 60);
+    const width = Math.max(940, hostW, left + (maxCol+2)*colW + 70);
     svg.setAttribute('width', width);
     svg.setAttribute('height', height);
+
     const yOf = i => top + i*rowH;
     const laneOf = name => lanes.indexOf(name);
     const pos = c => ({x:left + c.col*colW, y:yOf(laneOf(c.branch))});
@@ -437,48 +898,52 @@
     // lane backgrounds + labels
     lanes.forEach((name,i)=>{
       const b = state.branches[name];
+      const color = COLORS[b.type];
       const y = yOf(i);
-      const bg = document.createElementNS(NS,'rect');
-      bg.setAttribute('x',0); bg.setAttribute('y',y-18);
-      bg.setAttribute('width',width); bg.setAttribute('height',36);
-      bg.setAttribute('class','lane-bg');
-      if(b.deleted) bg.setAttribute('opacity','.35');
-      svg.appendChild(bg);
+      const g = svgEl('g',{class:'lane'+(b.deleted?' lane-deleted':'')});
+      const tip = svgEl('title');
+      tip.textContent = b.deleted ? name+'（已删除）' : '点击切换到 '+name;
+      g.appendChild(tip);
 
-      const dot = document.createElementNS(NS,'circle');
-      dot.setAttribute('cx',14); dot.setAttribute('cy',y);
-      dot.setAttribute('r',6); dot.setAttribute('fill',COLORS[b.type]);
-      if(b.deleted) dot.setAttribute('opacity','.4');
-      svg.appendChild(dot);
+      g.appendChild(svgEl('rect',{x:8,y:y-22,width:width-16,height:44,rx:13,fill:color,opacity:b.deleted?'.02':'.045',class:'lane-bg'}));
+      g.appendChild(svgEl('rect',{x:8,y:y-14,width:3,height:28,rx:1.5,fill:color,opacity:b.deleted?'.28':'.85'}));
 
-      const lbl = document.createElementNS(NS,'text');
-      lbl.setAttribute('x',28); lbl.setAttribute('y',y+4);
-      lbl.setAttribute('class','lane-label');
-      lbl.setAttribute('fill',b.deleted?'#5a677e':'#c6d2e6');
-      lbl.textContent = name + (b.deleted?' (已删除)':'');
-      svg.appendChild(lbl);
+      const dot = svgEl('circle',{cx:21,cy:y,r:4.5,fill:color,opacity:b.deleted?'.35':'1'});
+      if(!b.deleted) dot.setAttribute('filter','url(#nodeGlow)');
+      g.appendChild(dot);
+
+      const lbl = svgEl('text',{x:34,y:y+4,class:'lane-label',fill:b.deleted?'#56637f':'#d3ddf0'});
+      lbl.textContent = name + (b.deleted?'  · 已删除':'');
+      if(b.deleted) lbl.setAttribute('opacity','.75');
+      g.appendChild(lbl);
 
       if(state.head===name && !b.deleted){
-        const hl = document.createElementNS(NS,'text');
-        hl.setAttribute('x',28); hl.setAttribute('y',y+16);
-        hl.setAttribute('class','headbone'); hl.setAttribute('fill',COLORS[b.type]);
-        hl.textContent='HEAD ▸';
-        svg.appendChild(hl);
+        const nameW = Math.max(70, name.length*6.8);
+        const chipX = Math.min(34 + nameW + 12, left - 50);
+        g.appendChild(svgEl('rect',{x:chipX,y:y-8,width:40,height:16,rx:8,fill:color,opacity:'.95',filter:'url(#nodeGlow)'}));
+        const ht = svgEl('text',{x:chipX+20,y:y+0.5,class:'headbone'});
+        ht.textContent = 'HEAD';
+        g.appendChild(ht);
       }
+      g.addEventListener('click', ()=>{ if(!b.deleted && checkout(name)) render(); });
+      svg.appendChild(g);
     });
 
     // edges
     state.commits.forEach(c=>{
       const to = pos(c);
+      const ctype = state.branches[c.branch].type;
       c.parents.forEach(pid=>{
         const p = state.commits.find(x=>x.id===pid);
         if(!p) return;
         const from = pos(p);
-        const path = document.createElementNS(NS,'path');
-        path.setAttribute('d','M '+from.x+' '+from.y+' C '+(from.x+colW*0.55)+' '+from.y+', '+(to.x-colW*0.55)+' '+to.y+', '+to.x+' '+to.y);
-        path.setAttribute('stroke',COLORS[state.branches[c.branch].type]);
-        path.setAttribute('class','edge'+(c.id===lastAddedId?' new':''));
-        if(state.branches[c.branch].deleted) path.setAttribute('opacity','.45');
+        const path = svgEl('path',{
+          d:'M '+from.x+' '+from.y+' C '+(from.x+colW*0.55)+' '+from.y+', '+(to.x-colW*0.55)+' '+to.y+', '+to.x+' '+to.y,
+          stroke:COLORS[ctype],
+          class:'edge'+(c.id===lastAddedId?' new':''),
+          opacity:state.branches[c.branch].deleted?'.3':'.62'
+        });
+        if(c.id===lastAddedId) path.setAttribute('filter','url(#edgeGlow)');
         svg.appendChild(path);
       });
     });
@@ -486,44 +951,116 @@
     // nodes
     state.commits.forEach(c=>{
       const p = pos(c);
-      const g = document.createElementNS(NS,'g');
-      g.setAttribute('class','node'+(c.id===lastAddedId?' new':''));
-      g.style.color = COLORS[state.branches[c.branch].type];
-      const circle = document.createElementNS(NS,'circle');
-      circle.setAttribute('cx',p.x); circle.setAttribute('cy',p.y);
-      circle.setAttribute('r',13);
-      circle.setAttribute('fill',COLORS[state.branches[c.branch].type]);
-      if(state.branches[c.branch].deleted) circle.setAttribute('opacity','.55');
-      const title = document.createElementNS(NS,'title');
-      title.textContent = c.id+' · '+c.branch+' · '+c.message+(c.tag?' · tag '+c.tag:'');
+      const b = state.branches[c.branch];
+      const color = COLORS[b.type];
+      const g = svgEl('g',{class:'node'+(c.id===lastAddedId?' new':'')});
+      g.style.color = color;
+
+      g.appendChild(svgEl('circle',{cx:p.x,cy:p.y,r:21,fill:color,opacity:b.deleted?'.05':'.13'}));
+      const circle = svgEl('circle',{cx:p.x,cy:p.y,r:11.5,fill:color,stroke:'rgba(4,7,14,.9)','stroke-width':2.2});
+      if(!b.deleted) circle.setAttribute('filter','url(#nodeGlow)');
+      else circle.setAttribute('opacity','.6');
       g.appendChild(circle);
+      g.appendChild(svgEl('circle',{cx:p.x,cy:p.y,r:11.5,fill:'url(#nodeShade)',opacity:b.deleted?'.2':'.55','pointer-events':'none'}));
+
+      const title = svgEl('title');
+      title.textContent = c.id+' · '+c.branch+' · '+c.message+(c.tag?' · tag '+c.tag:'');
       g.appendChild(title);
-      const t = document.createElementNS(NS,'text');
-      t.setAttribute('x',p.x); t.setAttribute('y',p.y+1);
+
+      const t = svgEl('text',{x:p.x,y:p.y+0.5});
       t.textContent = c.id.replace('c','');
       g.appendChild(t);
       svg.appendChild(g);
 
-      if(c.tag){
-        const pill = document.createElementNS(NS,'rect');
-        pill.setAttribute('x',p.x-22); pill.setAttribute('y',p.y-30);
-        pill.setAttribute('width',44); pill.setAttribute('height',18); pill.setAttribute('rx',9);
-        pill.setAttribute('fill',COLORS.master);
-        svg.appendChild(pill);
-        const tt = document.createElementNS(NS,'text');
-        tt.setAttribute('x',p.x); tt.setAttribute('y',p.y-20);
-        tt.setAttribute('class','tagpill'); tt.textContent = c.tag;
-        svg.appendChild(tt);
+      if(state.branches[state.head] && state.branches[state.head].head===c.id){
+        svg.appendChild(svgEl('circle',{cx:p.x,cy:p.y,r:17,fill:'none',stroke:color,'stroke-width':1.5,'stroke-dasharray':'3 5',opacity:'.85',class:'head-ring'}));
       }
-      if(state.branches[state.head].head===c.id){
-        const h = document.createElementNS(NS,'text');
-        h.setAttribute('x',p.x); h.setAttribute('y',p.y+27);
-        h.setAttribute('class','headbone'); h.setAttribute('fill',COLORS[state.branches[c.branch].type]);
-        h.textContent='HEAD';
-        svg.appendChild(h);
+
+      if(c.tag){
+        const tw = Math.max(36, c.tag.length*7+16);
+        svg.appendChild(svgEl('rect',{x:p.x-tw/2,y:p.y-32,width:tw,height:18,rx:9,fill:COLORS.master,filter:'url(#nodeGlow)'}));
+        const tt = svgEl('text',{x:p.x,y:p.y-23,class:'tagpill'});
+        tt.textContent = c.tag;
+        svg.appendChild(tt);
       }
     });
   }
+
+  // ---------- confetti ----------
+  const canvas = $('confetti');
+  const ctx = canvas.getContext('2d');
+  let particles = [], rafId = null;
+  function sizeCanvas(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  sizeCanvas();
+  addEventListener('resize', sizeCanvas);
+
+  function burst(x, y, n){
+    if(reduceMotion) return;
+    const palette = ['#7cc5ff','#a78bfa','#f472b6','#fbbf24','#34d399','#38bdf8'];
+    for(let i=0;i<n;i++){
+      const a = Math.random()*Math.PI*2;
+      const sp = 3 + Math.random()*8;
+      particles.push({
+        x:x, y:y,
+        vx:Math.cos(a)*sp,
+        vy:Math.sin(a)*sp - 3,
+        g:0.15 + Math.random()*0.1,
+        life:1,
+        decay:0.007 + Math.random()*0.009,
+        size:3 + Math.random()*5,
+        color:palette[(Math.random()*palette.length)|0],
+        rot:Math.random()*Math.PI,
+        vr:(Math.random()-.5)*.3,
+        shape:Math.random()<.5?'rect':'circle'
+      });
+    }
+    if(!rafId) rafId = requestAnimationFrame(tick);
+  }
+  function tick(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of particles){
+      p.vy += p.g; p.vx *= 0.99;
+      p.x += p.vx; p.y += p.vy;
+      p.life -= p.decay; p.rot += p.vr;
+    }
+    particles = particles.filter(p=>p.life>0 && p.y<innerHeight+50);
+    for(const p of particles){
+      ctx.save();
+      ctx.globalAlpha = Math.max(0,p.life);
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if(p.shape==='rect') ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.6);
+      else { ctx.beginPath(); ctx.arc(0,0,p.size/2,0,Math.PI*2); ctx.fill(); }
+      ctx.restore();
+    }
+    if(particles.length) rafId = requestAnimationFrame(tick);
+    else { rafId = null; ctx.clearRect(0,0,innerWidth,innerHeight); }
+  }
+  function celebrate(n){
+    burst(innerWidth*0.5, innerHeight*0.28, n || 120);
+  }
+
+  // ---------- card spotlight ----------
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('pointermove', e=>{
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // keep the graph filling the card on resize
+  let resizeTimer = null;
+  addEventListener('resize', ()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(()=>{ if(state) renderGraph(); }, 120);
+  });
 
   // ---------- bind UI ----------
   $('btnCommit').onclick = doCommit;
@@ -533,8 +1070,8 @@
   $('btnReleaseFinish').onclick = ()=>doFinish('release');
   $('btnHotfixStart').onclick = ()=>doStart('hotfix');
   $('btnHotfixFinish').onclick = ()=>doFinish('hotfix');
-  $('btnUndo').onclick = ()=>{ if(!undoStack.length){ setExplain('没有可撤销的操作','已经是初始状态啦。',''); return;} restore(); setExplain('已撤销 ↶','回到了上一步的状态。',''); };
-  $('btnReset').onclick = ()=>{ stopAuto(); tutorial.on=false; tutorial.step=0; renderTutorial(); init(); };
+  $('btnUndo').onclick = ()=>{ if(!undoStack.length){ setExplain('没有可撤销的操作','已经是初始状态啦。',''); return;} restore(); setExplain('已撤销 ↶','回到了上一步的状态。',''); showCmd('撤销只是模拟；真实仓库可用 reflog 找回', ['git reflog']); };
+  $('btnReset').onclick = ()=>{ stopAuto(); tutorial.on=false; tutorial.step=0; renderTutorial(); init(); showCmd('已回到初始状态', ['git reset --hard HEAD']); };
   $('btnTutNext').onclick = ()=>{
     tutorial.on = true; tutorial.step = (tutorial.step+1)%tutorial.steps.length; renderTutorial();
   };
@@ -545,6 +1082,17 @@
     setExplain(tutorial.on?'引导已开启':'引导已关闭',tutorial.on?'按提示点击对应按钮，做对会自动进入下一步。':'你可以自由操作了。','');
   };
   $('btnTutAuto').onclick = autoRun;
+
+  // Enter to fire the primary action in each input
+  function bindEnter(inputId, action){
+    $(inputId).addEventListener('keydown', e=>{
+      if(e.key==='Enter'){ e.preventDefault(); action(); }
+    });
+  }
+  bindEnter('inCommit', doCommit);
+  bindEnter('inFeature', ()=>doStart('feature'));
+  bindEnter('inRelease', ()=>doStart('release'));
+  bindEnter('inHotfix', ()=>doStart('hotfix'));
 
   init();
   renderTutorial();
